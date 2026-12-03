@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>CALON Battery Swap</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#eef3fb;font-family:Arial,sans-serif}.wrap{max-width:520px;margin:auto;padding:22px 16px 40px}header{text-align:center;padding:12px}.logo{display:inline-grid;place-items:center;width:54px;height:54px;border:1px solid #47617e;border-radius:16px;color:#9ee7d2;font-size:24px;font-weight:bold}h1{letter-spacing:3px;margin:10px 0 4px}.muted{color:#a9b8ca;font-size:13px;line-height:1.5}.panel{background:#1b2a40;border:1px solid #30445e;border-radius:16px;padding:17px;margin:14px 0}.status{float:right;border-radius:20px;background:#493b22;color:#ffd98c;padding:7px 10px;font-size:12px}.status.online{background:#173f38;color:#9ce7cf}.slots{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}.slot{background:#233751;color:white;border:1px solid #47617e;border-radius:13px;padding:18px 12px;text-align:left;min-height:100px}.slot:disabled{opacity:.4}.slot strong{display:block;font-size:18px}.slot small{display:block;color:#a9b8ca;margin-top:6px}.slot b{display:block;color:#9ee7d2;margin-top:12px;font-size:12px}.log{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1521;border-radius:10px;padding:12px;max-height:180px;overflow:auto;font:12px/1.5 monospace;color:#c8d7e8}.warning{border-left:3px solid #e7b85b;padding-left:10px;color:#e9d7ad}footer{text-align:center;color:#8294aa;font-size:11px}
+</style></head><body><main class="wrap">
+<header><div class="logo">C</div><h1>CALON</h1><div class="muted">Power Bank Rental Station · Test</div></header>
+<section class="panel"><span id="status" class="status">Connecting…</span><strong>Station connection</strong><p class="muted">Choose the battery slot you want to open. The request is sent directly to MQTT.</p><p class="muted">Request: <b>server/led/req</b><br>Response: <b>server/led/res</b></p></section>
+<section class="panel"><strong>Select a battery</strong><div class="slots">
+<button class="slot" data-slot="1"><strong>Battery 1</strong><small>Slot S1</small><b>OPEN SLOT →</b></button>
+<button class="slot" data-slot="2"><strong>Battery 2</strong><small>Slot S2</small><b>OPEN SLOT →</b></button>
+<button class="slot" data-slot="3"><strong>Battery 3</strong><small>Slot S3</small><b>OPEN SLOT →</b></button>
+<button class="slot" data-slot="4"><strong>Battery 4</strong><small>Slot S4</small><b>OPEN SLOT →</b></button>
+<button class="slot" data-slot="5"><strong>Battery 5</strong><small>Slot S5</small><b>OPEN SLOT →</b></button>
+<button class="slot" data-slot="6"><strong>Battery 6</strong><small>Slot S6</small><b>OPEN SLOT →</b></button>
+</div></section>
+<section class="panel"><strong>Activity</strong><p id="msg" class="muted">Waiting for MQTT connection…</p><div id="log" class="log">Page loaded.</div></section>
+<section class="panel"><strong>Test settings</strong><p class="muted">Broker: broker.emqx.io<br>Browser: Secure WebSocket port 8084<br>Device: TCP port 1883</p><p class="muted warning">Public test broker: messages may be visible to others. Use dummy data only. Do not use for production or payment authorization.</p></section>
+<footer>CALON · Prototype testing</footer></main>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script><script>
+(()=>{
+const BROKER="wss://broker.emqx.io:8084/mqtt",REQ="server/led/req",RESP="server/led/res";
+const serial={1:"BATTERY00000001",2:"BATTERY00000002",3:"BATTERY00000003",4:"BATTERY00000004",5:"BATTERY00000005",6:"BATTERY00000006"};
+const status=document.getElementById("status"),msg=document.getElementById("msg"),logbox=document.getElementById("log"),buttons=[...document.querySelectorAll(".slot")];let client,busy=false;
+function log(s){logbox.textContent="["+new Date().toLocaleTimeString()+"] "+s+"\n"+logbox.textContent}
+function lock(on){buttons.forEach(b=>b.disabled=on||!client||!client.connected)}
+function date(d){return String(d.getDate()).padStart(2,"0")+String(d.getMonth()+1).padStart(2,"0")+d.getFullYear()}
+function time(d){return String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+String(d.getSeconds()).padStart(2,"0")}
+function payload(n){let d=new Date();return ["CALON$11",date(d),time(d),"CUSTOMER00000001",serial[n],"0","S"+n,"1","1","1","0","#"].join(",")}
+if(!window.mqtt){status.textContent="MQTT library error";msg.textContent="Refresh with internet access.";return}
+client=mqtt.connect(BROKER,{clientId:"CALON_WEB_"+Math.random().toString(16).slice(2,12),clean:true,connectTimeout:10000,reconnectPeriod:3000,keepalive:60,protocolVersion:4});
+client.on("connect",()=>{status.textContent="Connected";status.classList.add("online");msg.textContent="Connected. Select a battery.";lock(false);log("MQTT connected");client.subscribe(RESP,{qos:0},e=>log(e?"Subscribe error: "+e.message:"Subscribed to "+RESP))});
+client.on("reconnect",()=>{status.textContent="Reconnecting";status.classList.remove("online");lock(true);log("Reconnecting")});
+client.on("close",()=>{status.textContent="Disconnected";status.classList.remove("online");lock(true);msg.textContent="MQTT disconnected";log("Connection closed")});
+client.on("error",e=>{msg.textContent="MQTT error: "+e.message;log("Error: "+e.message)});
+client.on("message",(topic,data)=>{log("RX "+topic+" : "+data.toString());msg.textContent="Station response: "+data.toString()});
+buttons.forEach(b=>b.addEventListener("click",()=>{let n=Number(b.dataset.slot);if(!client.connected||busy)return;let p=payload(n);busy=true;lock(true);msg.textContent="Sending OPEN request for S"+n;log("TX "+REQ+" : "+p);client.publish(REQ,p,{qos:0,retain:false},e=>{busy=false;lock(false);if(e){msg.textContent="Publish failed: "+e.message;log("Publish failed")}else{msg.textContent="Request sent for Battery "+n+". Waiting for station response.";log("Publish completed for S"+n)}})}));
+window.addEventListener("beforeunload",()=>client&&client.end(true));
+})();
+</script></body></html>
