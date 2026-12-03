@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f8fb">
 <title>CALON | Customer Rental</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b8e83'/%3E%3Cpath d='M43 18a20 20 0 1 0 2 27' fill='none' stroke='white' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b8e83'/%3E%3Cpath d='M43 18a20 20 0 1 0 2 27' fill='none' stroke='white' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light;--bg:#f3f7fa;--card:#fff;--soft:#edf3f7;--line:#dce5ec;--ink:#17283b;--muted:#687b8d;--accent:#087f73;--accent2:#d9f4ee;--shadow:0 18px 48px rgba(24,54,77,.09)}
 [data-theme=dark]{color-scheme:dark;--bg:#0d1725;--card:#152438;--soft:#1c3047;--line:#2b4057;--ink:#f2f7fb;--muted:#a4b5c7;--accent:#65d9c2;--accent2:#173e3b;--shadow:0 18px 48px rgba(0,0,0,.2)}
@@ -13,7 +13,7 @@
 button,select{font:inherit}.wrap{width:min(100% - 32px,980px);margin:auto;padding:22px 0 30px}
 header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
-.logo{width:46px;height:46px;border:2px solid #39c9c1;border-radius:15px;display:grid;place-items:center;color:#0a938b;font-size:29px;font-weight:900}
+.logo{width:46px;height:46px;display:grid;place-items:center;color:#0a938b;flex:0 0 46px}.logo svg{width:46px;height:46px;display:block}
 .brand b{display:block;letter-spacing:.18em;font-size:20px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em;margin-top:3px}
 .theme{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 13px;cursor:pointer}
 .hero{padding:28px;border-radius:24px;background:linear-gradient(125deg,#0d7e78,#123b54);color:white;box-shadow:var(--shadow);margin-bottom:18px}
@@ -22,7 +22,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;ma
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);min-width:0}
 .card h2{font-size:17px;margin:0 0 7px}.muted{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 17px}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.slot{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:14px;padding:14px 10px;text-align:left;cursor:pointer;min-height:92px;transition:.15s}
+.slot{position:relative;z-index:1;touch-action:manipulation;pointer-events:auto;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:14px;padding:14px 10px;text-align:left;cursor:pointer;min-height:92px;transition:.15s}
 .slot strong{display:block;font-size:15px}.slot span{display:block;color:var(--muted);font-size:11px;margin-top:6px}.slot.selected{border:2px solid var(--accent);background:var(--accent2);padding:13px 9px}
 .field{display:grid;gap:8px;margin:18px 0}.field label{font-size:12px;font-weight:750;color:var(--muted)}
 select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink)}
@@ -76,7 +76,7 @@ select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;b
 <div class="wrap">
 <header>
 <a class="brand" href="#" aria-label="CALON Industries">
-  <span class="logo">C</span><span><b>CALON</b><small>INDUSTRIES · SMART POWER</small></span>
+  <span class="logo" aria-label="CALON logo"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="14" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M31.5 15.8c-2-1.6-4.2-2.3-7-2.3-7 0-11.7 4.6-11.7 11.2S17.5 36 24.5 36c2.8 0 5.2-.8 7.2-2.5l-3-4.1c-1.1.9-2.4 1.4-4 1.4-3.5 0-5.8-2.4-5.8-6.1s2.3-6.1 5.8-6.1c1.5 0 2.8.4 3.9 1.3z" fill="currentColor"/></svg></span><span><b>CALON</b><small>INDUSTRIES · SMART POWER</small></span>
 </a>
 <button class="theme" id="themeBtn" type="button">☾ Dark mode</button>
 </header>
@@ -129,12 +129,12 @@ select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;b
 <h2>1. Choose your battery</h2>
 <p class="muted">Select the slot number shown on the CALON station.</p>
 <div class="slots">
-<button class="slot" data-slot="1"><strong>Battery 1</strong><span>Station slot S1</span></button>
-<button class="slot" data-slot="2"><strong>Battery 2</strong><span>Station slot S2</span></button>
-<button class="slot" data-slot="3"><strong>Battery 3</strong><span>Station slot S3</span></button>
-<button class="slot" data-slot="4"><strong>Battery 4</strong><span>Station slot S4</span></button>
-<button class="slot" data-slot="5"><strong>Battery 5</strong><span>Station slot S5</span></button>
-<button class="slot" data-slot="6"><strong>Battery 6</strong><span>Station slot S6</span></button>
+<button type="button" class="slot" aria-pressed="false" data-slot="1"><strong>Battery 1</strong><span>Station slot S1</span></button>
+<button type="button" class="slot" aria-pressed="false" data-slot="2"><strong>Battery 2</strong><span>Station slot S2</span></button>
+<button type="button" class="slot" aria-pressed="false" data-slot="3"><strong>Battery 3</strong><span>Station slot S3</span></button>
+<button type="button" class="slot" aria-pressed="false" data-slot="4"><strong>Battery 4</strong><span>Station slot S4</span></button>
+<button type="button" class="slot" aria-pressed="false" data-slot="5"><strong>Battery 5</strong><span>Station slot S5</span></button>
+<button type="button" class="slot" aria-pressed="false" data-slot="6"><strong>Battery 6</strong><span>Station slot S6</span></button>
 </div>
 <div class="field">
 <label for="duration">RENTAL DURATION</label>
@@ -254,12 +254,24 @@ $('themeBtn').addEventListener('click',()=>setTheme(theme==='dark'?'light':'dark
 $('rentChoice').addEventListener('click',()=>{activeFlow='rent';$('entryPanel').style.display='none';$('returnPanel').style.display='none';$('rentalFlow').style.display='block';$('choosePanel').style.display='block';$('payPanel').style.display='none';$('unlockPanel').style.display='none';showStep(1);window.scrollTo({top:0,behavior:'smooth'})});
 $('returnChoice').addEventListener('click',()=>{activeFlow='return';$('entryPanel').style.display='none';$('rentalFlow').style.display='none';$('returnPanel').style.display='block';window.scrollTo({top:0,behavior:'smooth'})});
 $('returnHomeBtn').addEventListener('click',()=>{$('returnPanel').style.display='none';$('entryPanel').style.display='block';activeFlow='home';window.scrollTo({top:0,behavior:'smooth'})});
-document.querySelectorAll('.slot').forEach(b=>b.addEventListener('click',()=>{
- selectedSlot=Number(b.dataset.slot);
- document.querySelectorAll('.slot').forEach(x=>x.classList.toggle('selected',x===b));
- $('chooseStatus').textContent='Battery '+selectedSlot+' selected.';
+const slotGrid=document.querySelector('.slots');
+slotGrid.addEventListener('click',event=>{
+ const b=event.target.closest('button.slot[data-slot]');
+ if(!b || !slotGrid.contains(b))return;
+ event.preventDefault();
+ const slot=Number(b.dataset.slot);
+ if(!Number.isInteger(slot)||slot<1||slot>6)return;
+ selectedSlot=slot;
+ slotGrid.querySelectorAll('button.slot').forEach(x=>{
+   const active=x===b;
+   x.classList.toggle('selected',active);
+   x.setAttribute('aria-pressed',active?'true':'false');
+ });
+ $('chooseStatus').textContent='Battery '+selectedSlot+' selected. Choose rental duration, then continue.';
  $('continueBtn').disabled=false;
-}));
+ $('continueBtn').textContent='Continue with Battery '+selectedSlot;
+ updateAmount();
+});
 $('duration').addEventListener('change',updateAmount);updateAmount();
 $('continueBtn').addEventListener('click',()=>{
  if(!selectedSlot)return;
@@ -280,8 +292,8 @@ $('paidBtn').addEventListener('click',()=>{
 $('newRentalBtn').addEventListener('click',()=>{
  selectedSlot=0;paid=false;publishing=false;requestPending=false;
  if(requestTimer)clearTimeout(requestTimer);
- document.querySelectorAll('.slot').forEach(x=>x.classList.remove('selected'));
- $('continueBtn').disabled=true;$('unlockBtn').disabled=true;
+ document.querySelectorAll('.slot').forEach(x=>{x.classList.remove('selected');x.setAttribute('aria-pressed','false')});
+ $('continueBtn').disabled=true;$('continueBtn').textContent='Continue to payment';$('unlockBtn').disabled=true;
  $('rentalFlow').style.display='none';$('entryPanel').style.display='block';$('unlockPanel').style.display='none';
  $('choosePanel').style.display='block';$('payPanel').style.display='none';$('returnPanel').style.display='none';
  $('chooseStatus').textContent='Select a battery slot to continue.';
