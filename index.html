@@ -227,7 +227,7 @@ function decodePayload(payload){
    return String(payload);
  }catch(e){return String(payload)}
 }
-function csvFields(msg){return msg.replace(/[\\r\\n\\0]+/g,'').split(',').map(x=>x.trim())}
+function csvFields(msg){return msg.replace(/[\r\n\0]+/g,'').split(',').map(x=>x.trim())}
 function responseMatchesRequest(msg){
  const f=csvFields(msg);
  return f[0]==='CALON$02' && f.includes(CUSTOMER_ID) && f.includes('S'+requestSlot) && f.includes(SERIAL[requestSlot]);
@@ -296,8 +296,9 @@ function requestPayload(slot){
 }
 $('unlockBtn').addEventListener('click',()=>{
  if(!paid){$('unlockStatus').textContent='Payment test has not been completed.';return}
- if(!client||!client.connected){$('unlockStatus').textContent='Station MQTT is not connected. Reconnecting…';connectMqtt();return}
+ if(!client||!client.connected||client.reconnecting){$('unlockStatus').textContent='Station MQTT is not fully connected. Please wait for Connected status; no command was sent.';connectMqtt();return}
  if(publishing||requestPending)return;
+ if(!client||!client.connected||client.reconnecting){$('unlockStatus').textContent='MQTT is reconnecting. Command not sent.';return}
  requestSlot=selectedSlot;const payload=requestPayload(requestSlot);publishing=true;requestPending=true;
  $('unlockBtn').disabled=true;$('unlockStatus').textContent='Sending unlock request for Battery '+selectedSlot+'…';
  log('TX '+REQUEST_TOPIC+' : '+payload);
@@ -316,27 +317,30 @@ function connectMqtt(){
  if(client&&client.connected)return;
  if(client){try{client.end(true)}catch(e){}}
  $('mqttStatus').textContent='Connecting…';
- client=mqtt.connect(BROKER,{clientId:'CALON_CUST_'+Math.random().toString(16).slice(2,12),clean:true,connectTimeout:12000,reconnectPeriod:3000,keepalive:45,protocolVersion:4});
+ client=mqtt.connect(BROKER,{clientId:'CALON_CUST_'+Math.random().toString(16).slice(2,12),clean:true,connectTimeout:15000,reconnectPeriod:3000,keepalive:45,protocolVersion:4,queueQoSZero:false,reconnectOnConnackError:true});
  client.on('connect',()=>{
    $('mqttStatus').textContent='Connected';log('MQTT connected');
    client.subscribe(RESPONSE_TOPIC,{qos:0},e=>{if(e)log('Subscribe error: '+e.message);else log('Subscribed to '+RESPONSE_TOPIC)});
    if(paid&&!requestPending)$('unlockBtn').disabled=false;
  });
- client.on('reconnect',()=>{$('mqttStatus').textContent='Reconnecting';log('MQTT reconnecting')});
- client.on('offline',()=>{$('mqttStatus').textContent='Offline';$('unlockBtn').disabled=true;log('MQTT offline')});
+ client.on('reconnect',()=>{$('mqttStatus').textContent='Reconnecting…';$('unlockBtn').disabled=true;log('MQTT reconnecting; unlock is disabled until connected')});
+ client.on('offline',()=>{$('mqttStatus').textContent='Offline';$('unlockBtn').disabled=true;log('MQTT offline; no unlock command will be queued')});
  client.on('close',()=>{$('mqttStatus').textContent='Disconnected';$('unlockBtn').disabled=true;log('MQTT disconnected')});
  client.on('error',e=>{log('MQTT error: '+e.message)});
  client.on('message',(topic,payload)=>{
-   const msg=decodePayload(payload).replace(/[\\0]+/g,'').trim();
+   const msg=decodePayload(payload).replace(/\0/g,'').trim();
    log('RX '+topic+' : '+msg);
    if(topic!==RESPONSE_TOPIC)return;
-   if(responseMatchesRequest(msg)){
+   if(responseMatchesRequest(msg) && requestPending){
      requestPending=false;if(requestTimer)clearTimeout(requestTimer);
-     $('unlockStatus').textContent='Matching CALON$02 response received for Battery '+requestSlot+'.';
+     $('unlockStatus').textContent='Station acknowledged the unlock request for Battery '+requestSlot+'.';
      $('unlockBtn').disabled=false;
-     selectedSlot=requestSlot;showThankYou(isExplicitOpenEvent(msg));
+     selectedSlot=requestSlot;
+     showThankYou(isExplicitOpenEvent(msg));
    }else if(/BUSY|ERROR|FAIL|DENIED|INVALID/i.test(msg)){
      $('unlockStatus').textContent='Station reported an issue: '+msg.slice(0,180);
+     requestPending=false;if(requestTimer)clearTimeout(requestTimer);
+     $('unlockBtn').disabled=!(client&&client.connected);
      log('Station response did not confirm this rental request.');
    }
  });

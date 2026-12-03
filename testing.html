@@ -13,7 +13,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--navy);font-family:Inter,Arial,sans-serif;transition:background .25s,color .25s}
 main{width:min(1040px,calc(100% - 32px));margin:34px auto 60px}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;gap:18px}
-.brand{display:flex;align-items:center;gap:12px}.mark{width:46px;height:46px;border:2px solid #00b8ad;border-radius:15px;display:grid;place-items:center;color:#009e96;font-weight:800;font-size:27px}.brandname{font-weight:800;letter-spacing:4px;font-size:18px}.tag{font-size:9px;letter-spacing:2px;color:var(--muted);margin-top:3px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:46px;height:46px;display:grid;place-items:center;color:#009e96;flex:0 0 46px}.mark svg{width:46px;height:46px;display:block}.brandname{font-weight:800;letter-spacing:4px;font-size:18px}.tag{font-size:9px;letter-spacing:2px;color:var(--muted);margin-top:3px}
 a{color:var(--teal);text-decoration:none;font-size:13px;font-weight:700}.header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.theme-btn{background:var(--card);color:var(--navy);border:1px solid var(--line);border-radius:11px;padding:10px 13px;font:600 12px Inter,Arial;cursor:pointer}
 .hero{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(110deg,#008a80,#005e67);color:white;border-radius:24px;padding:28px 30px;margin-bottom:18px;box-shadow:0 22px 48px #006c6830}.hero:after{content:"";position:absolute;z-index:-1;right:8%;top:18px;width:112px;height:150px;border:1px solid #ffffff70;border-radius:22px;background:linear-gradient(145deg,#ffffff30,#ffffff08);transform:rotate(16deg) perspective(500px) rotateY(-24deg);box-shadow:14px 16px 0 #ffffff18,28px 32px 0 #ffffff0c;animation:deviceFloat 6s ease-in-out infinite}@keyframes deviceFloat{0%,100%{transform:translateY(0) rotate(16deg) perspective(500px) rotateY(-24deg)}50%{transform:translateY(-10px) rotate(21deg) perspective(500px) rotateY(-15deg)}}
 .eyebrow{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:.85}
@@ -24,7 +24,7 @@ h2{font-size:18px;margin:0 0 6px}.hint{font-size:12px;color:var(--muted);line-he
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .slot{border:1px solid var(--line);border-radius:13px;background:var(--pale);color:var(--navy);min-height:84px;text-align:left;padding:14px 12px;cursor:pointer;font:inherit;transition:.15s}
 .slot strong{display:block;font-size:14px}.slot small{display:block;color:var(--muted);font-size:11px;margin-top:6px}
-.slot.selected{border:2px solid var(--teal2);background:#e1f4f1;color:#1c2c43;padding:13px 11px}.slot:hover{transform:translateY(-3px);box-shadow:0 10px 20px #153e4a18}
+.slot.selected{border:2px solid var(--teal2);background:color-mix(in srgb,var(--teal2) 16%,var(--card));color:var(--navy);padding:13px 11px}.slot:hover{transform:translateY(-3px);box-shadow:0 10px 20px #153e4a18}
 button:disabled{opacity:.48;cursor:not-allowed}
 .primary,.secondary{border:0;border-radius:12px;padding:14px 18px;font-weight:800;font-family:inherit;cursor:pointer}
 .primary{background:var(--teal);color:white;width:100%;margin-top:18px}.secondary{background:#eaf1f5;color:var(--navy);border:1px solid var(--line)}
@@ -40,7 +40,7 @@ button:disabled{opacity:.48;cursor:not-allowed}
 <body>
 <main>
 <header>
-  <div class="brand"><div class="mark">C</div><div><div class="brandname">CALON</div><div class="tag">INDUSTRIES · SMART POWER</div></div></div>
+  <div class="brand"><div class="mark" aria-label="CALON logo"><svg viewBox="0 0 48 48" role="img" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="14" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M31.5 15.8c-2-1.6-4.2-2.3-7-2.3-7 0-11.7 4.6-11.7 11.2S17.5 36 24.5 36c2.8 0 5.2-.8 7.2-2.5l-3-4.1c-1.1.9-2.4 1.4-4 1.4-3.5 0-5.8-2.4-5.8-6.1s2.3-6.1 5.8-6.1c1.5 0 2.8.4 3.9 1.3z" fill="currentColor"/></svg></div><div><div class="brandname">CALON</div><div class="tag">INDUSTRIES · SMART POWER</div></div></div>
   <div class="header-actions"><button id="themeBtn" class="theme-btn" type="button">☾ Dark mode</button><a href="index.html">Customer rental page ↗</a></div>
 </header>
 <section class="hero">
@@ -138,10 +138,14 @@ function responseMatches(msg){
 function connectMqtt(){
  if(!window.mqtt){setConnection(false,"MQTT library unavailable");writeLog("MQTT.js failed to load");return}
  if(client&&client.connected)return;
+ if(client&&client.reconnecting){writeLog("MQTT reconnect is already running.");return;}
+ if(client&&!client.connected&&typeof client.reconnect==="function"){
+   try{client.reconnect();writeLog("Requested reconnect on the existing MQTT client.");return;}catch(e){writeLog("Reconnect request failed: "+e.message);}
+ }
  el("connectBtn").disabled=true;el("connectBtn").textContent="Connecting…";
  setConnection(false,"Connecting…");
  writeLog("Connecting to "+BROKER);
- client=mqtt.connect(BROKER,{clientId:CLIENT_ID,clean:true,connectTimeout:12000,reconnectPeriod:3000,keepalive:45,protocolVersion:4});
+ client=mqtt.connect(BROKER,{clientId:CLIENT_ID,clean:true,connectTimeout:15000,reconnectPeriod:3000,keepalive:45,protocolVersion:4,queueQoSZero:false,reconnectOnConnackError:true});
  client.on("connect",()=>{
   setConnection(true,"Connected");el("connectBtn").textContent="MQTT connected";
   client.subscribe(RESPONSE_TOPIC,{qos:0},err=>{
@@ -150,8 +154,8 @@ function connectMqtt(){
   });
   writeLog("MQTT connected.");
  });
- client.on("reconnect",()=>{setConnection(false,"Reconnecting…");el("connectBtn").textContent="Reconnecting…";writeLog("MQTT reconnecting…")});
- client.on("offline",()=>{setConnection(false,"Offline");writeLog("MQTT offline")});
+ client.on("reconnect",()=>{setConnection(false,"Reconnecting…");el("connectBtn").textContent="Reconnecting…";writeLog("MQTT reconnecting; open command disabled")});
+ client.on("offline",()=>{setConnection(false,"Offline");writeLog("MQTT offline; no open command will be queued")});
  client.on("close",()=>{setConnection(false,"Disconnected");el("connectBtn").disabled=false;el("connectBtn").textContent="Reconnect MQTT";writeLog("MQTT connection closed.")});
  client.on("error",err=>{setConnection(false,"Connection error");el("connectBtn").disabled=false;el("connectBtn").textContent="Retry MQTT";writeLog("MQTT error: "+err.message)});
  client.on("message",(topic,payload)=>{
@@ -171,7 +175,7 @@ function connectMqtt(){
 }
 el("connectBtn").addEventListener("click",connectMqtt);
 el("openBtn").addEventListener("click",()=>{
- if(!client||!client.connected||!selectedSlot||waiting)return;
+ if(!client||!client.connected||client.reconnecting||!selectedSlot||waiting){writeLog("Open command blocked: MQTT is not fully connected or a request is already pending.");return;}
  requestSlot=selectedSlot;const payload=makeRequest(requestSlot);
  waiting=true;updateButton();
  el("result").textContent="Open request sent for Battery "+requestSlot+". Waiting for matching station response…";
