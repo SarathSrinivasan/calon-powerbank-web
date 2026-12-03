@@ -1,39 +1,162 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>CALON Battery Swap</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#101827;color:#eef3fb;font-family:Arial,sans-serif}.wrap{max-width:520px;margin:auto;padding:22px 16px 40px}header{text-align:center;padding:12px}.logo{display:inline-grid;place-items:center;width:54px;height:54px;border:1px solid #47617e;border-radius:16px;color:#9ee7d2;font-size:24px;font-weight:bold}h1{letter-spacing:3px;margin:10px 0 4px}.muted{color:#a9b8ca;font-size:13px;line-height:1.5}.panel{background:#1b2a40;border:1px solid #30445e;border-radius:16px;padding:17px;margin:14px 0}.status{float:right;border-radius:20px;background:#493b22;color:#ffd98c;padding:7px 10px;font-size:12px}.status.online{background:#173f38;color:#9ce7cf}.slots{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}.slot{background:#233751;color:white;border:1px solid #47617e;border-radius:13px;padding:18px 12px;text-align:left;min-height:100px}.slot:disabled{opacity:.4}.slot strong{display:block;font-size:18px}.slot small{display:block;color:#a9b8ca;margin-top:6px}.slot b{display:block;color:#9ee7d2;margin-top:12px;font-size:12px}.log{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d1521;border-radius:10px;padding:12px;max-height:180px;overflow:auto;font:12px/1.5 monospace;color:#c8d7e8}.warning{border-left:3px solid #e7b85b;padding-left:10px;color:#e9d7ad}footer{text-align:center;color:#8294aa;font-size:11px}
-</style></head><body><main class="wrap">
-<header><div class="logo">C</div><h1>CALON</h1><div class="muted">Power Bank Rental Station · Test</div></header>
-<section class="panel"><span id="status" class="status">Connecting…</span><strong>Station connection</strong><p class="muted">Choose the battery slot you want to open. The request is sent directly to MQTT.</p><p class="muted">Request: <b>server/led/req</b><br>Response: <b>server/led/res</b></p></section>
-<section class="panel"><strong>Select a battery</strong><div class="slots">
-<button class="slot" data-slot="1"><strong>Battery 1</strong><small>Slot S1</small><b>OPEN SLOT →</b></button>
-<button class="slot" data-slot="2"><strong>Battery 2</strong><small>Slot S2</small><b>OPEN SLOT →</b></button>
-<button class="slot" data-slot="3"><strong>Battery 3</strong><small>Slot S3</small><b>OPEN SLOT →</b></button>
-<button class="slot" data-slot="4"><strong>Battery 4</strong><small>Slot S4</small><b>OPEN SLOT →</b></button>
-<button class="slot" data-slot="5"><strong>Battery 5</strong><small>Slot S5</small><b>OPEN SLOT →</b></button>
-<button class="slot" data-slot="6"><strong>Battery 6</strong><small>Slot S6</small><b>OPEN SLOT →</b></button>
-</div></section>
-<section class="panel"><strong>Activity</strong><p id="msg" class="muted">Waiting for MQTT connection…</p><div id="log" class="log">Page loaded.</div></section>
-<section class="panel"><strong>Test settings</strong><p class="muted">Broker: broker.emqx.io<br>Browser: Secure WebSocket port 8084<br>Device: TCP port 1883</p><p class="muted warning">Public test broker: messages may be visible to others. Use dummy data only. Do not use for production or payment authorization.</p></section>
-<footer>CALON · Prototype testing</footer></main>
-<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script><script>
-(()=>{
-const BROKER="wss://broker.emqx.io:8084/mqtt",REQ="server/led/req",RESP="server/led/res";
-const serial={1:"BATTERY00000001",2:"BATTERY00000002",3:"BATTERY00000003",4:"BATTERY00000004",5:"BATTERY00000005",6:"BATTERY00000006"};
-const status=document.getElementById("status"),msg=document.getElementById("msg"),logbox=document.getElementById("log"),buttons=[...document.querySelectorAll(".slot")];let client,busy=false;
-function log(s){logbox.textContent="["+new Date().toLocaleTimeString()+"] "+s+"\n"+logbox.textContent}
-function lock(on){buttons.forEach(b=>b.disabled=on||!client||!client.connected)}
-function date(d){return String(d.getDate()).padStart(2,"0")+String(d.getMonth()+1).padStart(2,"0")+d.getFullYear()}
-function time(d){return String(d.getHours()).padStart(2,"0")+String(d.getMinutes()).padStart(2,"0")+String(d.getSeconds()).padStart(2,"0")}
-function payload(n){let d=new Date();return ["CALON$11",date(d),time(d),"CUSTOMER00000001",serial[n],"0","S"+n,"1","1","1","0","#"].join(",")}
-if(!window.mqtt){status.textContent="MQTT library error";msg.textContent="Refresh with internet access.";return}
-client=mqtt.connect(BROKER,{clientId:"CALON_WEB_"+Math.random().toString(16).slice(2,12),clean:true,connectTimeout:10000,reconnectPeriod:3000,keepalive:60,protocolVersion:4});
-client.on("connect",()=>{status.textContent="Connected";status.classList.add("online");msg.textContent="Connected. Select a battery.";lock(false);log("MQTT connected");client.subscribe(RESP,{qos:0},e=>log(e?"Subscribe error: "+e.message:"Subscribed to "+RESP))});
-client.on("reconnect",()=>{status.textContent="Reconnecting";status.classList.remove("online");lock(true);log("Reconnecting")});
-client.on("close",()=>{status.textContent="Disconnected";status.classList.remove("online");lock(true);msg.textContent="MQTT disconnected";log("Connection closed")});
-client.on("error",e=>{msg.textContent="MQTT error: "+e.message;log("Error: "+e.message)});
-client.on("message",(topic,data)=>{log("RX "+topic+" : "+data.toString());msg.textContent="Station response: "+data.toString()});
-buttons.forEach(b=>b.addEventListener("click",()=>{let n=Number(b.dataset.slot);if(!client.connected||busy)return;let p=payload(n);busy=true;lock(true);msg.textContent="Sending OPEN request for S"+n;log("TX "+REQ+" : "+p);client.publish(REQ,p,{qos:0,retain:false},e=>{busy=false;lock(false);if(e){msg.textContent="Publish failed: "+e.message;log("Publish failed")}else{msg.textContent="Request sent for Battery "+n+". Waiting for station response.";log("Publish completed for S"+n)}})}));
-window.addEventListener("beforeunload",()=>client&&client.end(true));
-})();
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="CALON smart power bank rental station">
+  <title>CALON | Power Bank Station</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07111f;--surface:#101e31;--surface2:#15263c;--line:#263d59;--text:#f4f7fb;--muted:#9aabc0;--mint:#79e0c1;--blue:#82b7ff;--good:#123b34;--bad:#48272b;--radius:18px}
+    *{box-sizing:border-box}
+    html{min-height:100%;background:var(--bg)}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#1b3857 0,transparent 48%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+    button{font:inherit}
+    .shell{width:min(100% - 36px,1080px);margin:0 auto;padding:28px 0 24px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:26px}
+    .brand{display:flex;align-items:center;gap:13px;min-width:0}
+    .brand-mark{width:48px;height:48px;display:grid;place-items:center;border:1px solid #47718a;border-radius:15px;background:linear-gradient(145deg,#17314a,#0c1a2b);color:var(--mint);font-size:25px;font-weight:800;letter-spacing:-2px;box-shadow:0 8px 26px #0003}
+    .brand-name{font-size:22px;font-weight:800;letter-spacing:4px;line-height:1.1}
+    .brand-sub{margin-top:5px;color:var(--muted);font-size:11px;letter-spacing:.7px}
+    .top-note{color:var(--muted);font-size:12px;text-align:right}
+    .layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr);gap:20px;align-items:start}
+    .main-col,.side-col{display:grid;gap:18px;min-width:0}
+    .panel{min-width:0;padding:21px;background:linear-gradient(150deg,#14253a,#0f1c2e);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 14px 38px #0002}
+    .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px}
+    h1,h2,p{margin-top:0}
+    h1{margin-bottom:0;font-size:19px;letter-spacing:-.3px}
+    h2{margin-bottom:0;font-size:15px;font-weight:700}
+    .subtext{margin:7px 0 0;color:var(--muted);font-size:13px;line-height:1.55}
+    .status{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto;padding:7px 11px;border:1px solid #36536a;border-radius:99px;background:#1d2b3d;color:#c8d5e4;font-size:11px;font-weight:700;white-space:nowrap}
+    .status:before{content:"";width:7px;height:7px;border-radius:50%;background:#f0bd69;box-shadow:0 0 0 3px #f0bd6922}
+    .status.online{background:var(--good);border-color:#286052;color:#a8f1d8}
+    .status.online:before{background:#65e0b8;box-shadow:0 0 0 3px #65e0b822}
+    .status.offline{background:var(--bad);border-color:#714047;color:#ffc1c1}
+    .status.offline:before{background:#ff8585;box-shadow:0 0 0 3px #ff858522}
+    .topic-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+    .topic{padding:7px 10px;border:1px solid #2a405a;border-radius:9px;background:#0b1828;color:#a9bdd2;font:11px/1.35 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+    .slot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:17px}
+    .slot{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:17px;min-width:0;min-height:142px;padding:16px;text-align:left;color:var(--text);background:linear-gradient(145deg,#1a304a,#14263d);border:1px solid #385471;border-radius:14px;cursor:pointer;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+    .slot:hover:not(:disabled){transform:translateY(-2px);border-color:#75cbb9;background:linear-gradient(145deg,#203b55,#172d45)}
+    .slot:focus-visible{outline:3px solid #79e0c1;outline-offset:3px}
+    .slot:disabled{cursor:not-allowed;opacity:.48}
+    .slot-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .slot-number{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#29435e;color:var(--mint);font-size:13px;font-weight:800}
+    .slot-tag{color:#a9bbcf;font-size:10px;letter-spacing:.8px;text-transform:uppercase}
+    .slot-title{font-size:15px;font-weight:750}
+    .slot-action{display:flex;align-items:center;gap:7px;color:var(--mint);font-size:11px;font-weight:800;letter-spacing:.65px}
+    .slot-action .arrow{font-size:15px}
+    .message{margin:0;padding:13px 14px;border:1px solid #2a405a;border-radius:12px;background:#0b1828;color:#c6d5e5;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+    .message strong{color:#fff}
+    .log{min-height:145px;max-height:230px;margin-top:12px;padding:13px;border:1px solid #263c55;border-radius:12px;background:#071321;color:#b7c8da;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;overflow:auto;font:11px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+    .settings-list{display:grid;gap:11px;margin-top:15px}
+    .setting{display:flex;justify-content:space-between;gap:14px;color:var(--muted);font-size:12px}
+    .setting span:last-child{color:#dce7f3;text-align:right;overflow-wrap:anywhere}
+    .notice{margin:16px 0 0;padding:12px 13px;border-left:3px solid #d7a95e;border-radius:0 9px 9px 0;background:#2a251c;color:#e6d4ae;font-size:11px;line-height:1.55}
+    footer{padding:23px 0 0;text-align:center;color:#6f8299;font-size:11px;letter-spacing:.4px}
+    @media(max-width:760px){.shell{width:min(100% - 28px,560px);padding:17px 0 20px}.topbar{margin-bottom:17px}.top-note{display:none}.layout{grid-template-columns:1fr;gap:14px}.main-col,.side-col{gap:14px}.panel{padding:17px;border-radius:16px}.slot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.slot{min-height:120px;padding:13px}.slot-title{font-size:14px}}
+    @media(max-width:360px){.shell{width:calc(100% - 20px)}.brand-name{font-size:19px}.panel{padding:14px}.slot{min-height:112px;padding:11px}.slot-title{font-size:13px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand" aria-label="CALON Power Bank Station">
+        <div class="brand-mark" aria-hidden="true">C</div>
+        <div><div class="brand-name">CALON</div><div class="brand-sub">POWER BANK RENTAL STATION</div></div>
+      </div>
+      <div class="top-note">SMART POWER · SIMPLE SWAP</div>
+    </header>
+
+    <div class="layout">
+      <div class="main-col">
+        <section class="panel" aria-labelledby="station-title">
+          <div class="panel-head"><h1 id="station-title">Station connection</h1><span id="status" class="status">Connecting</span></div>
+          <p class="subtext">Choose a battery slot to send an unlock request to your CALON station.</p>
+          <div class="topic-row"><span class="topic">TX · server/led/req</span><span class="topic">RX · server/led/res</span></div>
+        </section>
+
+        <section class="panel" aria-labelledby="battery-title">
+          <div class="panel-head"><h2 id="battery-title">Select a battery</h2><span class="slot-tag">6 AVAILABLE SLOTS</span></div>
+          <p class="subtext">Select the slot you want to open.</p>
+          <div class="slot-grid">
+            <button class="slot" data-slot="1" disabled><span class="slot-top"><span class="slot-number">01</span><span class="slot-tag">SLOT S1</span></span><span class="slot-title">Battery 1</span><span class="slot-action">OPEN SLOT <span class="arrow">→</span></span></button>
+            <button class="slot" data-slot="2" disabled><span class="slot-top"><span class="slot-number">02</span><span class="slot-tag">SLOT S2</span></span><span class="slot-title">Battery 2</span><span class="slot-action">OPEN SLOT <span class="arrow">→</span></span></button>
+            <button class="slot" data-slot="3" disabled><span class="slot-top"><span class="slot-number">03</span><span class="slot-tag">SLOT S3</span></span><span class="slot-title">Battery 3</span><span class="slot-action">OPEN SLOT <span class="arrow">→</span></span></button>
+            <button class="slot" data-slot="4" disabled><span class="slot-top"><span class="slot-number">04</span><span class="slot-tag">SLOT S4</span></span><span class="slot-title">Battery 4</span><span class="slot-action">OPEN SLOT <span class="arrow">→</span></span></button>
+            <button class="slot" data-slot="5" disabled><span class="slot-top"><span class="slot-number">05</span><span class="slot-tag">SLOT S5</span></span><span class="slot-title">Battery 5</span><span class="slot-action">OPEN SLOT <span class="arrow">→</span></span></button>
+            <button class="slot" data-slot="6" disabled><span class="slot-top"><span class="slot-number">06</span><span class="slot-tag">SLOT S6</span></span><span class="slot-title">Battery 6</span><span class="slot-action">OPEN SLOT <span class="arrow">→</span></span></button>
+          </div>
+        </section>
+      </div>
+
+      <aside class="side-col">
+        <section class="panel" aria-labelledby="activity-title">
+          <div class="panel-head"><h2 id="activity-title">Station activity</h2></div>
+          <p id="msg" class="message" aria-live="polite">Waiting for MQTT connection…</p>
+          <div id="log" class="log" role="log" aria-live="polite">CALON station interface loaded.</div>
+        </section>
+        <section class="panel" aria-labelledby="settings-title">
+          <div class="panel-head"><h2 id="settings-title">Connection details</h2></div>
+          <div class="settings-list">
+            <div class="setting"><span>MQTT broker</span><span>broker.emqx.io</span></div>
+            <div class="setting"><span>Browser protocol</span><span>Secure WebSocket</span></div>
+            <div class="setting"><span>WebSocket port</span><span>8084</span></div>
+            <div class="setting"><span>Device protocol</span><span>TCP · 1883</span></div>
+          </div>
+          <p class="notice">Prototype testing only. This page uses a public MQTT broker; messages may be visible to others. Use dummy data only. Do not use this setup for real customer information or payment authorization.</p>
+        </section>
+      </aside>
+    </div>
+    <footer>© CALON · POWER BANK RENTAL STATION · PROTOTYPE</footer>
+  </main>
+
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script>
+  (()=>{
+    'use strict';
+    const BROKER='wss://broker.emqx.io:8084/mqtt';
+    const REQ='server/led/req';
+    const RESP='server/led/res';
+    const serial={1:'BATTERY00000001',2:'BATTERY00000002',3:'BATTERY00000003',4:'BATTERY00000004',5:'BATTERY00000005',6:'BATTERY00000006'};
+    const status=document.getElementById('status');
+    const msg=document.getElementById('msg');
+    const logbox=document.getElementById('log');
+    const buttons=[...document.querySelectorAll('.slot')];
+    let client=null,busy=false;
+    function log(text){logbox.textContent='['+new Date().toLocaleTimeString()+'] '+text+'\n'+logbox.textContent;}
+    function setStatus(text,mode){status.textContent=text;status.className='status'+(mode?' '+mode:'');}
+    function lock(on){buttons.forEach(button=>{button.disabled=on||!client||!client.connected;});}
+    function date(d){return String(d.getDate()).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+d.getFullYear();}
+    function time(d){return String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+String(d.getSeconds()).padStart(2,'0');}
+    function makePayload(slot){
+      const now=new Date();
+      return ['CALON$11',date(now),time(now),'CUSTOMER00000001',serial[slot],'0','S'+slot,'1','1','1','0','#'].join(',');
+    }
+    if(!window.mqtt){setStatus('Library error','offline');msg.textContent='Could not load the MQTT library. Check your internet connection and refresh.';return;}
+    client=mqtt.connect(BROKER,{clientId:'CALON_WEB_'+Math.random().toString(16).slice(2,12),clean:true,connectTimeout:10000,reconnectPeriod:3000,keepalive:60,protocolVersion:4});
+    client.on('connect',()=>{
+      setStatus('Connected','online');msg.textContent='Connected to MQTT. Select a battery slot to send an unlock request.';lock(false);log('MQTT connected');
+      client.subscribe(RESP,{qos:0},error=>{if(error){log('Subscribe error: '+error.message);}else{log('Subscribed to '+RESP);}});
+    });
+    client.on('reconnect',()=>{setStatus('Reconnecting','');lock(true);msg.textContent='Reconnecting to the station service…';log('Reconnecting');});
+    client.on('close',()=>{setStatus('Disconnected','offline');lock(true);msg.textContent='MQTT disconnected. Waiting to reconnect…';log('Connection closed');});
+    client.on('error',error=>{msg.textContent='MQTT error: '+error.message;log('Error: '+error.message);});
+    client.on('message',(topic,data)=>{const response=data.toString();log('RX '+topic+' : '+response);msg.textContent='Station response: '+response;});
+    buttons.forEach(button=>button.addEventListener('click',()=>{
+      const slot=Number(button.dataset.slot);
+      if(!client||!client.connected||busy)return;
+      const payload=makePayload(slot);busy=true;lock(true);
+      msg.textContent='Sending unlock request for Battery '+slot+'…';log('TX '+REQ+' : '+payload);
+      client.publish(REQ,payload,{qos:0,retain:false},error=>{
+        busy=false;lock(false);
+        if(error){msg.textContent='Publish failed: '+error.message;log('Publish failed: '+error.message);}
+        else{msg.textContent='Request sent for Battery '+slot+'. Waiting for station response…';log('Publish completed for S'+slot);}
+      });
+    }));
+    window.addEventListener('beforeunload',()=>{if(client)client.end(true);});
+  })();
+  </script>
+</body>
+</html>
