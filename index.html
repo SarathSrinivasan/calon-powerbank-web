@@ -40,6 +40,36 @@ select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;b
 .note{font-size:11px;color:var(--muted);line-height:1.55;margin:14px 0 0}footer{text-align:center;color:var(--muted);font-size:10px;letter-spacing:.12em;margin-top:24px}
 @media(max-width:720px){.wrap{width:min(100% - 22px,560px);padding-top:13px}.layout{grid-template-columns:1fr}.hero{padding:22px}.card{padding:18px}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.brand b{font-size:18px}}
 @media(max-width:360px){.slots{gap:7px}.slot{padding:12px 8px}}
+
+/* CALON visual upgrade: subtle depth, responsive motion and reduced-motion support */
+.card,.choice-card,.slot{transform-style:preserve-3d;transition:transform .24s ease,box-shadow .24s ease,border-color .2s ease}
+.card:hover{box-shadow:0 24px 60px rgba(24,54,77,.14)}
+.slot:hover,.choice-card:hover{transform:translateY(-4px) rotateX(2deg);box-shadow:0 14px 28px rgba(13,74,87,.12)}
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero:after{content:"";position:absolute;width:240px;height:240px;border-radius:42px;right:7%;top:-90px;background:linear-gradient(145deg,#ffffff30,#ffffff05);transform:rotate(28deg) perspective(500px) rotateY(-25deg);box-shadow:24px 28px 0 #ffffff0b,48px 56px 0 #ffffff08;z-index:-1;animation:heroFloat 7s ease-in-out infinite}
+@keyframes heroFloat{0%,100%{transform:translateY(0) rotate(28deg) perspective(500px) rotateY(-25deg)}50%{transform:translateY(16px) rotate(34deg) perspective(500px) rotateY(-18deg)}}
+.entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0 22px}
+.choice-card{position:relative;overflow:hidden;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow);min-height:210px}
+.choice-card .orb{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,#d8f7f1,#b5e9e2);color:#087f73;font-size:28px;box-shadow:8px 10px 18px #0c71651c,inset 2px 2px 5px #fff}
+.choice-card h2{margin:18px 0 7px;font-size:20px}.choice-card p{margin:0 0 18px;color:var(--muted);font-size:13px;line-height:1.55}
+.choice-card .btn{display:block;text-align:center;text-decoration:none}
+.choice-card.return .orb{background:linear-gradient(145deg,#e0eaff,#c4d7f8);color:#335d9a}
+.entry-kicker{font-size:11px;letter-spacing:.16em;font-weight:800;color:var(--muted);margin:22px 0 0}
+.return-steps{display:grid;gap:13px;margin:18px 0}
+.return-step{display:flex;gap:13px;align-items:flex-start;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px}
+.return-step b{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:10px;background:var(--accent2);color:var(--accent)}
+.return-step span{font-size:13px;line-height:1.5;color:var(--muted)}
+#entryPanel,#returnPanel{animation:panelIn .45s ease both}
+@keyframes panelIn{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-backdrop{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:18px;background:#071525a8;backdrop-filter:blur(9px)}
+.modal-backdrop.show{display:flex;animation:fadeIn .25s ease}
+.thankyou{width:min(430px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:26px;padding:30px;text-align:center;box-shadow:0 30px 90px #0005;animation:popIn .45s cubic-bezier(.2,.9,.2,1.2)}
+.success-orb{width:86px;height:86px;margin:0 auto 16px;border-radius:28px;display:grid;place-items:center;background:linear-gradient(145deg,#a9f0df,#21b99c);color:#064f47;font-size:44px;box-shadow:0 12px 28px #159b8038;transform:rotate(-8deg)}
+.thankyou h2{font-size:25px;margin:6px 0 8px}.thankyou p{color:var(--muted);font-size:13px;line-height:1.6}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes popIn{from{opacity:0;transform:translateY(24px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:560px){.entry-grid{grid-template-columns:1fr}.choice-card{min-height:0;padding:20px}.hero:after{right:-80px;opacity:.6}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
@@ -54,9 +84,43 @@ select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;b
 <section class="hero">
 <div class="eyebrow">SMART POWER BANK RENTAL</div>
 <h1>Power up. Keep moving.</h1>
-<p>Choose a battery slot, select your rental duration and complete the test payment to request your power bank.</p>
+<p>Rent a power bank or return one to a CALON station. Fast, simple and designed to keep you moving.</p>
 </section>
 
+
+<section class="card" id="entryPanel">
+  <div class="entry-kicker">WELCOME TO CALON</div>
+  <h2 style="font-size:22px;margin:8px 0 5px">What would you like to do?</h2>
+  <p class="muted">Choose an option to continue. Your rental process will guide you through each step.</p>
+  <div class="entry-grid">
+    <article class="choice-card">
+      <div class="orb" aria-hidden="true">↗</div>
+      <h2>Rent a power bank</h2>
+      <p>Choose a battery slot, select your rental duration, complete the test payment and request the station unlock.</p>
+      <button class="btn" id="rentChoice" type="button">Rent now</button>
+    </article>
+    <article class="choice-card return">
+      <div class="orb" aria-hidden="true">↩</div>
+      <h2>Return a power bank</h2>
+      <p>Follow the station return instructions and check that your battery has been accepted.</p>
+      <button class="btn secondary" id="returnChoice" type="button">Return a battery</button>
+    </article>
+  </div>
+</section>
+
+<section class="card" id="returnPanel" style="display:none">
+  <h2>Return your power bank</h2>
+  <p class="muted">Please return the power bank to a compatible CALON station.</p>
+  <div class="return-steps">
+    <div class="return-step"><b>1</b><span><strong>Find an available return slot.</strong><br>Use the station display to identify the return opening.</span></div>
+    <div class="return-step"><b>2</b><span><strong>Insert the power bank.</strong><br>Align the power bank with the connector and push it in fully.</span></div>
+    <div class="return-step"><b>3</b><span><strong>Wait for station confirmation.</strong><br>Do not leave until the station indicates that the return is accepted.</span></div>
+  </div>
+  <div class="demo">Return confirmation is not yet connected to a return-specific firmware command. This page will not send an unsupported MQTT command or claim a return has completed.</div>
+  <button class="btn secondary" id="returnHomeBtn" type="button">Back to Rent / Return</button>
+</section>
+
+<div id="rentalFlow" style="display:none">
 <div class="steps" aria-label="Rental steps"><span class="step active" id="bar1"></span><span class="step" id="bar2"></span><span class="step" id="bar3"></span></div>
 
 <div class="layout">
@@ -124,7 +188,18 @@ select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;b
 <p class="note">Prototype only: public MQTT broker and simulated payment. Do not use for real payments or customer data. Before launch, add a payment gateway with server-side payment verification and secure MQTT authorization.</p>
 </aside>
 </div>
+</div>
 <footer>© <span id="year"></span> CALON INDUSTRIES · SMART POWER</footer>
+<div class="modal-backdrop" id="thankModal" role="dialog" aria-modal="true" aria-labelledby="thankTitle">
+  <div class="thankyou">
+    <div class="success-orb" id="successIcon">✓</div>
+    <div class="entry-kicker">CALON STATION RESPONSE</div>
+    <h2 id="thankTitle">Thank you!</h2>
+    <p id="thankMessage">Your station has acknowledged the battery request. Please collect your power bank only after the selected slot physically opens.</p>
+    <p><strong id="thankBattery"></strong></p>
+    <button class="btn" id="thankDone" type="button">Done</button>
+  </div>
+</div>
 </div>
 
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
@@ -133,65 +208,140 @@ select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;b
 'use strict';
 const BROKER='wss://broker.emqx.io:8084/mqtt';
 const REQUEST_TOPIC='server/led/req', RESPONSE_TOPIC='server/led/res';
-const CUSTOMER_ID='CUSTOMER00000001'; // Replace with a server-generated unique customer/order ID before production.
+const CUSTOMER_ID='CUSTOMER00000001'; // Keep aligned with the current station request parser.
 const SERIAL={1:'BATTERY00000001',2:'BATTERY00000002',3:'BATTERY00000003',4:'BATTERY00000004',5:'BATTERY00000005',6:'BATTERY00000006'};
 const prices={1:50,2:100,3:150};
-let selectedSlot=0,paid=false,client=null,publishing=false;
+let selectedSlot=0,requestSlot=0,paid=false,client=null,publishing=false,requestPending=false,requestTimer=null,activeFlow='home';
 const $=id=>document.getElementById(id);
 const activity=$('activity');
-function log(s){activity.textContent='['+new Date().toLocaleTimeString()+'] '+s+'\n'+activity.textContent;activity.textContent=activity.textContent.slice(0,6500)}
+function log(s){activity.textContent='['+new Date().toLocaleTimeString()+'] '+s+'\n'+activity.textContent;activity.textContent=activity.textContent.slice(0,9000)}
 function showStep(n){['bar1','bar2','bar3'].forEach((id,i)=>$(id).classList.toggle('active',i<n))}
 function amount(){return prices[Number($('duration').value)]}
 function updateAmount(){$('amount').textContent='₹'+amount()}
+function decodePayload(payload){
+ try{
+   if(typeof payload==='string')return payload;
+   if(payload instanceof ArrayBuffer)return new TextDecoder().decode(new Uint8Array(payload));
+   if(ArrayBuffer.isView(payload))return new TextDecoder().decode(payload);
+   if(payload&&payload.buffer instanceof ArrayBuffer)return new TextDecoder().decode(new Uint8Array(payload.buffer,payload.byteOffset||0,payload.byteLength));
+   return String(payload);
+ }catch(e){return String(payload)}
+}
+function csvFields(msg){return msg.replace(/[\\r\\n\\0]+/g,'').split(',').map(x=>x.trim())}
+function responseMatchesRequest(msg){
+ const f=csvFields(msg);
+ return f[0]==='CALON$02' && f.includes(CUSTOMER_ID) && f.includes('S'+requestSlot) && f.includes(SERIAL[requestSlot]);
+}
+function isExplicitOpenEvent(msg){
+ return /SLOT_OPENED|BATTERY_OPENED|LOCK_OPENED|OPEN_CONFIRMED|LOCK_OPEN\s*[:=]\s*1|OPEN\s*[:=]\s*1/i.test(msg);
+}
+function showThankYou(confirmedOpen){
+ $('thankBattery').textContent='Battery '+selectedSlot+' · Station slot S'+selectedSlot;
+ $('thankTitle').textContent=confirmedOpen?'Your power bank is ready!':'Thank you!';
+ $('successIcon').textContent=confirmedOpen?'✓':'✓';
+ $('thankMessage').textContent=confirmedOpen
+  ? 'The station reported that the selected battery slot is open. Please collect your power bank.'
+  : 'The station acknowledged your unlock request. Please check that the selected slot has physically opened before collecting your power bank.';
+ $('thankModal').classList.add('show');
+}
+$('thankDone').addEventListener('click',()=>{$('thankModal').classList.remove('show');});
+$('thankModal').addEventListener('click',e=>{if(e.target===$('thankModal'))$('thankModal').classList.remove('show')});
 $('year').textContent=new Date().getFullYear();
 let theme='light';try{theme=localStorage.getItem('calon-customer-theme')||'light'}catch(e){}
-function setTheme(t){theme=t;document.documentElement.dataset.theme=t;$('themeBtn').textContent=t==='dark'?'☀ Light mode':'☾ Dark mode';$('theme-color')?.setAttribute('content',t==='dark'?'#0d1725':'#f4f8fb');try{localStorage.setItem('calon-customer-theme',t)}catch(e){}}
+function setTheme(t){theme=t;document.documentElement.dataset.theme=t;$('themeBtn').textContent=t==='dark'?'☀ Light mode':'☾ Dark mode';try{localStorage.setItem('calon-customer-theme',t)}catch(e){}}
 setTheme(theme==='dark'?'dark':'light');
 $('themeBtn').addEventListener('click',()=>setTheme(theme==='dark'?'light':'dark'));
-document.querySelectorAll('.slot').forEach(b=>b.addEventListener('click',()=>{selectedSlot=Number(b.dataset.slot);document.querySelectorAll('.slot').forEach(x=>x.classList.toggle('selected',x===b));$('chooseStatus').textContent='Battery '+selectedSlot+' selected.';$('continueBtn').disabled=false}));
+$('rentChoice').addEventListener('click',()=>{activeFlow='rent';$('entryPanel').style.display='none';$('returnPanel').style.display='none';$('rentalFlow').style.display='block';$('choosePanel').style.display='block';$('payPanel').style.display='none';$('unlockPanel').style.display='none';showStep(1);window.scrollTo({top:0,behavior:'smooth'})});
+$('returnChoice').addEventListener('click',()=>{activeFlow='return';$('entryPanel').style.display='none';$('rentalFlow').style.display='none';$('returnPanel').style.display='block';window.scrollTo({top:0,behavior:'smooth'})});
+$('returnHomeBtn').addEventListener('click',()=>{$('returnPanel').style.display='none';$('entryPanel').style.display='block';activeFlow='home';window.scrollTo({top:0,behavior:'smooth'})});
+document.querySelectorAll('.slot').forEach(b=>b.addEventListener('click',()=>{
+ selectedSlot=Number(b.dataset.slot);
+ document.querySelectorAll('.slot').forEach(x=>x.classList.toggle('selected',x===b));
+ $('chooseStatus').textContent='Battery '+selectedSlot+' selected.';
+ $('continueBtn').disabled=false;
+}));
 $('duration').addEventListener('change',updateAmount);updateAmount();
 $('continueBtn').addEventListener('click',()=>{
  if(!selectedSlot)return;
  $('choosePanel').style.display='none';$('payPanel').style.display='block';$('unlockPanel').style.display='none';
- $('paySlot').textContent='Battery '+selectedSlot+' (S'+selectedSlot+')';$('payDuration').textContent=$('duration').value+' hour(s)';$('payAmount').textContent='₹'+amount();
+ $('paySlot').textContent='Battery '+selectedSlot+' (S'+selectedSlot+')';
+ $('payDuration').textContent=$('duration').value+' hour(s)';$('payAmount').textContent='₹'+amount();
  $('payStatus').textContent='Payment has not been simulated.';showStep(2);
 });
 $('backBtn').addEventListener('click',()=>{$('payPanel').style.display='none';$('choosePanel').style.display='block';showStep(1)});
 $('paidBtn').addEventListener('click',()=>{
  paid=true;$('payPanel').style.display='none';$('unlockPanel').style.display='block';
- $('unlockSlot').textContent='Battery '+selectedSlot+' (S'+selectedSlot+')';$('unlockDuration').textContent=$('duration').value+' hour(s)';$('unlockAmount').textContent='₹'+amount();
- $('unlockStatus').textContent='TEST PAYMENT SUCCESSFUL. This is only a local simulation.';showStep(3);log('Demo payment marked as paid for S'+selectedSlot+' · ₹'+amount());
+ $('unlockSlot').textContent='Battery '+selectedSlot+' (S'+selectedSlot+')';
+ $('unlockDuration').textContent=$('duration').value+' hour(s)';$('unlockAmount').textContent='₹'+amount();
+ $('unlockStatus').textContent='TEST PAYMENT SUCCESSFUL. This is only a local simulation.';
+ $('unlockBtn').disabled=!(client&&client.connected);showStep(3);
+ log('Demo payment marked as paid for S'+selectedSlot+' · ₹'+amount());
 });
-$('newRentalBtn').addEventListener('click',()=>{selectedSlot=0;paid=false;publishing=false;document.querySelectorAll('.slot').forEach(x=>x.classList.remove('selected'));$('continueBtn').disabled=true;$('unlockPanel').style.display='none';$('choosePanel').style.display='block';showStep(1);$('chooseStatus').textContent='Select a battery slot to continue.'});
+$('newRentalBtn').addEventListener('click',()=>{
+ selectedSlot=0;paid=false;publishing=false;requestPending=false;
+ if(requestTimer)clearTimeout(requestTimer);
+ document.querySelectorAll('.slot').forEach(x=>x.classList.remove('selected'));
+ $('continueBtn').disabled=true;$('unlockBtn').disabled=true;
+ $('rentalFlow').style.display='none';$('entryPanel').style.display='block';$('unlockPanel').style.display='none';
+ $('choosePanel').style.display='block';$('payPanel').style.display='none';$('returnPanel').style.display='none';
+ $('chooseStatus').textContent='Select a battery slot to continue.';
+ $('thankModal').classList.remove('show');showStep(1);activeFlow='home';
+ window.scrollTo({top:0,behavior:'smooth'});
+});
 function dateDDMMYYYY(d){return String(d.getDate()).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+d.getFullYear()}
 function timeHHMMSS(d){return String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+String(d.getSeconds()).padStart(2,'0')}
 function requestPayload(slot){
  const d=new Date();
- // Keep the exact 12-field format currently used by the CALON station firmware.
- // Rental duration and demo-payment state are shown in the customer UI only, not sent in this firmware frame.
  return ['CALON$11',dateDDMMYYYY(d),timeHHMMSS(d),CUSTOMER_ID,SERIAL[slot],'0','S'+slot,'1','1','1','0','#'].join(',');
 }
 $('unlockBtn').addEventListener('click',()=>{
  if(!paid){$('unlockStatus').textContent='Payment test has not been completed.';return}
- if(!client||!client.connected){$('unlockStatus').textContent='Station MQTT is not connected. Please wait and try again.';return}
- if(publishing)return;
- const payload=requestPayload(selectedSlot);publishing=true;$('unlockBtn').disabled=true;
- $('unlockStatus').textContent='Sending unlock request for Battery '+selectedSlot+'…';log('TX '+REQUEST_TOPIC+' : '+payload);
+ if(!client||!client.connected){$('unlockStatus').textContent='Station MQTT is not connected. Reconnecting…';connectMqtt();return}
+ if(publishing||requestPending)return;
+ requestSlot=selectedSlot;const payload=requestPayload(requestSlot);publishing=true;requestPending=true;
+ $('unlockBtn').disabled=true;$('unlockStatus').textContent='Sending unlock request for Battery '+selectedSlot+'…';
+ log('TX '+REQUEST_TOPIC+' : '+payload);
  client.publish(REQUEST_TOPIC,payload,{qos:0,retain:false},err=>{
-   publishing=false;$('unlockBtn').disabled=false;
-   if(err){$('unlockStatus').textContent='Publish failed: '+err.message;log('Publish failed: '+err.message)}
-   else{$('unlockStatus').textContent='Request published. Wait for the station response and check the activity log.';log('Publish completed for slot S'+selectedSlot)}
+   publishing=false;
+   if(err){requestPending=false;$('unlockBtn').disabled=false;$('unlockStatus').textContent='Publish failed: '+err.message;log('Publish failed: '+err.message)}
+   else{$('unlockStatus').textContent='Request sent. Waiting for a matching station response…';log('Publish completed for slot S'+selectedSlot)}
  });
+ if(requestTimer)clearTimeout(requestTimer);
+ requestTimer=setTimeout(()=>{
+   if(requestPending){requestPending=false;$('unlockBtn').disabled=!(client&&client.connected);$('unlockStatus').textContent='No matching station response received. Check station power, firmware subscription and response topic.';log('Station response timeout')}
+ },20000);
 });
-if(!window.mqtt){$('mqttStatus').textContent='Library unavailable';log('MQTT.js failed to load')}
-else{
- client=mqtt.connect(BROKER,{clientId:'CALON_CUST_'+Math.random().toString(16).slice(2,12),clean:true,connectTimeout:10000,reconnectPeriod:3000,keepalive:60,protocolVersion:4});
- client.on('connect',()=>{$('mqttStatus').textContent='Connected';log('MQTT connected');client.subscribe(RESPONSE_TOPIC,{qos:0},e=>log(e?'Subscribe error: '+e.message:'Subscribed to '+RESPONSE_TOPIC))});
+function connectMqtt(){
+ if(!window.mqtt){$('mqttStatus').textContent='MQTT library unavailable';log('MQTT.js failed to load');return}
+ if(client&&client.connected)return;
+ if(client){try{client.end(true)}catch(e){}}
+ $('mqttStatus').textContent='Connecting…';
+ client=mqtt.connect(BROKER,{clientId:'CALON_CUST_'+Math.random().toString(16).slice(2,12),clean:true,connectTimeout:12000,reconnectPeriod:3000,keepalive:45,protocolVersion:4});
+ client.on('connect',()=>{
+   $('mqttStatus').textContent='Connected';log('MQTT connected');
+   client.subscribe(RESPONSE_TOPIC,{qos:0},e=>{if(e)log('Subscribe error: '+e.message);else log('Subscribed to '+RESPONSE_TOPIC)});
+   if(paid&&!requestPending)$('unlockBtn').disabled=false;
+ });
  client.on('reconnect',()=>{$('mqttStatus').textContent='Reconnecting';log('MQTT reconnecting')});
- client.on('close',()=>{$('mqttStatus').textContent='Disconnected';log('MQTT disconnected')});
- client.on('error',e=>log('MQTT error: '+e.message));
- client.on('message',(topic,data)=>{const msg=data.toString();log('RX '+topic+' : '+msg);$('unlockStatus').textContent='Station response received: '+msg});
+ client.on('offline',()=>{$('mqttStatus').textContent='Offline';$('unlockBtn').disabled=true;log('MQTT offline')});
+ client.on('close',()=>{$('mqttStatus').textContent='Disconnected';$('unlockBtn').disabled=true;log('MQTT disconnected')});
+ client.on('error',e=>{log('MQTT error: '+e.message)});
+ client.on('message',(topic,payload)=>{
+   const msg=decodePayload(payload).replace(/[\\0]+/g,'').trim();
+   log('RX '+topic+' : '+msg);
+   if(topic!==RESPONSE_TOPIC)return;
+   if(responseMatchesRequest(msg)){
+     requestPending=false;if(requestTimer)clearTimeout(requestTimer);
+     $('unlockStatus').textContent='Matching CALON$02 response received for Battery '+requestSlot+'.';
+     $('unlockBtn').disabled=false;
+     selectedSlot=requestSlot;showThankYou(isExplicitOpenEvent(msg));
+   }else if(/BUSY|ERROR|FAIL|DENIED|INVALID/i.test(msg)){
+     $('unlockStatus').textContent='Station reported an issue: '+msg.slice(0,180);
+     log('Station response did not confirm this rental request.');
+   }
+ });
 }
+connectMqtt(); // Customer page automatically connects and subscribes on page load.
 window.addEventListener('beforeunload',()=>{if(client)client.end(true)});
 })();
 </script>

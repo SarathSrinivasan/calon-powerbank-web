@@ -35,3 +35,11 @@ git push -u origin main
 5. Open `qr-generator.html` locally, paste that exact URL and generate your station QR.
 
 The page is static and needs no backend build. Public EMQX is for testing only; messages may be visible to other users. Do not use for production or sensitive data.
+
+
+## CALON page structure
+- `index.html`: customer Rent / Return portal.
+- `testing.html`: direct station battery slot testing (Slots S1-S6).
+- `qr-generator.html`: QR generator.
+
+Both pages use the existing MQTT broker `wss://broker.emqx.io:8084/mqtt`, request topic `server/led/req`, response topic `server/led/res`, and the existing `CALON$11` 12-field request frame.

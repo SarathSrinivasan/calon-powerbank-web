@@ -9,22 +9,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <style>
-:root{--navy:#1c2c43;--muted:#62758d;--teal:#007e78;--teal2:#009b91;--bg:#f2f6f9;--card:#fff;--line:#d8e3eb;--pale:#edf4f7;--green:#0b9a83;--red:#c74747}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--navy);font-family:Inter,Arial,sans-serif}
+:root{--navy:#1c2c43;--muted:#62758d;--teal:#007e78;--teal2:#009b91;--bg:#f2f6f9;--card:#fff;--line:#d8e3eb;--pale:#edf4f7;--green:#0b9a83;--red:#c74747;--shadow:0 16px 42px rgba(23,55,76,.08)}\n[data-theme="dark"]{color-scheme:dark;--navy:#edf5fc;--muted:#a5b8ca;--teal:#65d9c2;--teal2:#41c9b5;--bg:#0d1725;--card:#152438;--line:#2b4057;--pale:#1c3047;--green:#4ed4b4;--red:#ff8989;--shadow:0 16px 42px rgba(0,0,0,.24)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--navy);font-family:Inter,Arial,sans-serif;transition:background .25s,color .25s}
 main{width:min(1040px,calc(100% - 32px));margin:34px auto 60px}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;gap:18px}
 .brand{display:flex;align-items:center;gap:12px}.mark{width:46px;height:46px;border:2px solid #00b8ad;border-radius:15px;display:grid;place-items:center;color:#009e96;font-weight:800;font-size:27px}.brandname{font-weight:800;letter-spacing:4px;font-size:18px}.tag{font-size:9px;letter-spacing:2px;color:var(--muted);margin-top:3px}
-a{color:var(--teal);text-decoration:none;font-size:13px;font-weight:700}
-.hero{background:linear-gradient(110deg,#008a80,#005e67);color:white;border-radius:24px;padding:28px 30px;margin-bottom:18px}
+a{color:var(--teal);text-decoration:none;font-size:13px;font-weight:700}.header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.theme-btn{background:var(--card);color:var(--navy);border:1px solid var(--line);border-radius:11px;padding:10px 13px;font:600 12px Inter,Arial;cursor:pointer}
+.hero{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(110deg,#008a80,#005e67);color:white;border-radius:24px;padding:28px 30px;margin-bottom:18px;box-shadow:0 22px 48px #006c6830}.hero:after{content:"";position:absolute;z-index:-1;right:8%;top:18px;width:112px;height:150px;border:1px solid #ffffff70;border-radius:22px;background:linear-gradient(145deg,#ffffff30,#ffffff08);transform:rotate(16deg) perspective(500px) rotateY(-24deg);box-shadow:14px 16px 0 #ffffff18,28px 32px 0 #ffffff0c;animation:deviceFloat 6s ease-in-out infinite}@keyframes deviceFloat{0%,100%{transform:translateY(0) rotate(16deg) perspective(500px) rotateY(-24deg)}50%{transform:translateY(-10px) rotate(21deg) perspective(500px) rotateY(-15deg)}}
 .eyebrow{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:.85}
 h1{font-size:30px;margin:10px 0 8px;letter-spacing:-.8px}.hero p{margin:0;max-width:700px;font-size:14px;line-height:1.7;opacity:.93}
 .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.75fr);gap:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:23px;box-shadow:0 12px 32px #1c34440a}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:23px;box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s}.card:hover{transform:translateY(-2px);box-shadow:0 22px 48px #102d3d1a}
 h2{font-size:18px;margin:0 0 6px}.hint{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 18px}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .slot{border:1px solid var(--line);border-radius:13px;background:var(--pale);color:var(--navy);min-height:84px;text-align:left;padding:14px 12px;cursor:pointer;font:inherit;transition:.15s}
 .slot strong{display:block;font-size:14px}.slot small{display:block;color:var(--muted);font-size:11px;margin-top:6px}
-.slot.selected{border:2px solid var(--teal2);background:#e1f4f1;padding:13px 11px}
+.slot.selected{border:2px solid var(--teal2);background:#e1f4f1;color:#1c2c43;padding:13px 11px}.slot:hover{transform:translateY(-3px);box-shadow:0 10px 20px #153e4a18}
 button:disabled{opacity:.48;cursor:not-allowed}
 .primary,.secondary{border:0;border-radius:12px;padding:14px 18px;font-weight:800;font-family:inherit;cursor:pointer}
 .primary{background:var(--teal);color:white;width:100%;margin-top:18px}.secondary{background:#eaf1f5;color:var(--navy);border:1px solid var(--line)}
@@ -33,7 +33,7 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .info{background:#f2f7f9;border:1px solid var(--line);border-radius:13px;padding:14px;margin-top:14px;font-size:12px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
 .info strong{color:var(--navy)}.log{height:220px;overflow:auto;background:#14243a;color:#dce9f2;border-radius:12px;padding:13px;font:11px/1.65 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.mini{font-size:11px;color:var(--muted)}
-@media(max-width:760px){.grid{grid-template-columns:1fr}main{margin-top:22px}.hero{padding:23px}h1{font-size:25px}}
+@media(max-width:760px){.grid{grid-template-columns:1fr}main{margin-top:22px}.hero{padding:23px}h1{font-size:25px}}\n@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media(max-width:480px){.slots{grid-template-columns:repeat(2,1fr)}.card{padding:17px}header{align-items:flex-start}.brandname{font-size:16px}}
 </style>
 </head>
@@ -41,7 +41,7 @@ button:disabled{opacity:.48;cursor:not-allowed}
 <main>
 <header>
   <div class="brand"><div class="mark">C</div><div><div class="brandname">CALON</div><div class="tag">INDUSTRIES · SMART POWER</div></div></div>
-  <a href="index.html">Customer rental page ↗</a>
+  <div class="header-actions"><button id="themeBtn" class="theme-btn" type="button">☾ Dark mode</button><a href="index.html">Customer rental page ↗</a></div>
 </header>
 <section class="hero">
   <div class="eyebrow">Station maintenance & diagnostics</div>
@@ -61,12 +61,12 @@ button:disabled{opacity:.48;cursor:not-allowed}
       <button class="slot" data-slot="6"><strong>Battery 6</strong><small>Station slot S6</small></button>
     </div>
     <button id="openBtn" class="primary" disabled>Connect to station first</button>
-    <div class="info" id="result" aria-live="polite">No battery selected. Connect MQTT, select a slot, then send the open request.</div>
+    <div class="info" id="result" aria-live="polite">No battery selected. MQTT connects automatically; select a slot to send a direct test request.</div>
   </section>
   <aside class="card">
     <div class="row"><h2>Station connection</h2><span class="mini">POWERBANK001 · 001</span></div>
     <div class="statusline"><span class="dot" id="dot"></span><span id="connText">Disconnected</span></div>
-    <button id="connectBtn" class="secondary" style="width:100%">Connect MQTT</button>
+    <button id="connectBtn" class="secondary" style="width:100%">Connecting automatically…</button>
     <div class="info"><strong>Broker</strong><br>broker.emqx.io:8084<br><strong>Request topic</strong><br>server/led/req<br><strong>Response topic</strong><br>server/led/res</div>
     <p class="hint" style="margin:15px 0 0">Use this page for supervised station testing. A successful MQTT publish does not prove the physical lock opened; check the station response and lock sensor.</p>
   </aside>
@@ -78,107 +78,117 @@ button:disabled{opacity:.48;cursor:not-allowed}
 </main>
 <script>
 (() => {
-  const BROKER = "wss://broker.emqx.io:8084/mqtt";
-  const REQUEST_TOPIC = "server/led/req";
-  const RESPONSE_TOPIC = "server/led/res";
-  const CLIENT_ID = "CALON_TEST_" + Math.random().toString(16).slice(2,10).toUpperCase();
-  let client = null, selectedSlot = 0, waiting = false, responseTimer = null;
-  const el = id => document.getElementById(id);
-  function writeLog(s) {
-    el("log").textContent = "[" + new Date().toLocaleTimeString() + "] " + s + "\n" + el("log").textContent;
-  }
-  function setState(connected, label) {
-    el("dot").className = "dot " + (connected ? "on" : "off");
-    el("connText").textContent = label;
-    updateButton();
-  }
-  function updateButton() {
-    const connected = !!(client && client.connected);
-    el("openBtn").disabled = !connected || !selectedSlot || waiting;
-    el("openBtn").textContent = waiting ? "Waiting for station response..." :
-      (!connected ? "Connect to station first" : (!selectedSlot ? "Select a battery slot" : "OPEN BATTERY " + selectedSlot));
-  }
-  document.querySelectorAll(".slot").forEach(btn => btn.addEventListener("click", () => {
-    document.querySelectorAll(".slot").forEach(x => x.classList.remove("selected"));
-    btn.classList.add("selected");
-    selectedSlot = Number(btn.dataset.slot);
-    el("result").innerHTML = "<strong>Selected:</strong> Battery " + selectedSlot + " · Station slot S" + selectedSlot;
-    updateButton();
-  }));
-  function connect() {
-    if (client && client.connected) return;
-    el("connectBtn").disabled = true;
-    el("connText").textContent = "Connecting...";
-    writeLog("Connecting to " + BROKER);
-    client = mqtt.connect(BROKER, {clientId:CLIENT_ID,clean:true,connectTimeout:10000,reconnectPeriod:3000,keepalive:30});
-    client.on("connect", () => {
-      setState(true,"Connected");
-      el("connectBtn").textContent = "MQTT Connected";
-      client.subscribe(RESPONSE_TOPIC,{qos:0},err => {
-        if (err) writeLog("Subscribe failed: " + err.message);
-        else writeLog("Subscribed to " + RESPONSE_TOPIC);
-      });
-      writeLog("MQTT connection established.");
-    });
-    client.on("reconnect", () => setState(false,"Reconnecting..."));
-    client.on("close", () => {
-      setState(false,"Disconnected");
-      el("connectBtn").disabled = false;
-      el("connectBtn").textContent = "Reconnect MQTT";
-      writeLog("MQTT connection closed.");
-    });
-    client.on("error", err => {
-      setState(false,"Connection error");
-      el("connectBtn").disabled = false;
-      writeLog("MQTT error: " + err.message);
-    });
-    client.on("message", (topic,payload) => {
-      const msg = payload.toString();
-      writeLog("RX [" + topic + "]: " + msg);
-      el("result").innerHTML = "<strong>Station response:</strong><br>" + msg.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-      if (waiting) {
-        waiting = false;
-        clearTimeout(responseTimer);
-        updateButton();
-      }
-    });
-  }
-  function buildRequest(slot) {
-    const d = new Date(), p = n => String(n).padStart(2,"0");
-    const date = p(d.getDate()) + p(d.getMonth()+1) + d.getFullYear();
-    const time = p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
-    const testId = "TEST" + String(Date.now()).slice(-10);
-    const battery = "BATTERY0000000" + slot;
-    // Existing 12-field CALON$11 request layout used by the station firmware.
-    return ["CALON$11",date,time,testId,battery,"0","S"+slot,"1","1","1","0","#"].join(",");
-  }
-  el("connectBtn").addEventListener("click",connect);
-  el("openBtn").addEventListener("click",() => {
-    if (!client || !client.connected || !selectedSlot || waiting) return;
-    const payload = buildRequest(selectedSlot);
-    waiting = true;
-    el("result").textContent = "Open request sent for Battery " + selectedSlot + ". Waiting for station response; verify the physical lock.";
-    writeLog("TX [" + REQUEST_TOPIC + "]: " + payload);
-    updateButton();
-    client.publish(REQUEST_TOPIC,payload,{qos:0,retain:false},err => {
-      if (err) {
-        waiting = false;
-        el("result").textContent = "MQTT publish failed: " + err.message;
-        writeLog("Publish error: " + err.message);
-        updateButton();
-      } else writeLog("Publish handed to MQTT client; awaiting station response.");
-    });
-    responseTimer = setTimeout(() => {
-      if (waiting) {
-        waiting = false;
-        el("result").textContent = "No station response received. Check firmware subscription, response topic and physical lock status.";
-        writeLog("Response timeout.");
-        updateButton();
-      }
-    },15000);
+'use strict';
+const BROKER="wss://broker.emqx.io:8084/mqtt";
+const REQUEST_TOPIC="server/led/req", RESPONSE_TOPIC="server/led/res";
+const CUSTOMER_PREFIX="TEST";
+const CLIENT_ID="CALON_TEST_"+Math.random().toString(16).slice(2,10).toUpperCase();
+let client=null,selectedSlot=0,requestSlot=0,activeRequestId="",waiting=false,requestTimer=null;
+const el=id=>document.getElementById(id);
+function writeLog(s){
+ const line="["+new Date().toLocaleTimeString()+"] "+s;
+ el("log").textContent=(line+"\n"+el("log").textContent).slice(0,12000);
+}
+function decodePayload(payload){
+ try{
+  if(typeof payload==="string")return payload;
+  if(payload instanceof ArrayBuffer)return new TextDecoder().decode(new Uint8Array(payload));
+  if(ArrayBuffer.isView(payload))return new TextDecoder().decode(payload);
+  if(payload&&payload.buffer instanceof ArrayBuffer)return new TextDecoder().decode(new Uint8Array(payload.buffer,payload.byteOffset||0,payload.byteLength));
+  return String(payload);
+ }catch(e){return String(payload)}
+}
+function setConnection(online,label){
+ el("dot").className="dot "+(online?"on":"off");
+ el("connText").textContent=label;
+ updateButton();
+}
+function updateButton(){
+ const online=!!(client&&client.connected);
+ el("openBtn").disabled=!online||!selectedSlot||waiting;
+ el("openBtn").textContent=waiting?"Waiting for station response…":(!online?"Connecting to station…":(!selectedSlot?"Select a battery slot":"OPEN BATTERY "+selectedSlot));
+}
+let theme="light";try{theme=localStorage.getItem("calon-testing-theme")||"light"}catch(e){}
+function setTheme(t){
+ theme=t;document.documentElement.dataset.theme=t;
+ el("themeBtn").textContent=t==="dark"?"☀ Light mode":"☾ Dark mode";
+ try{localStorage.setItem("calon-testing-theme",t)}catch(e){}
+}
+setTheme(theme==="dark"?"dark":"light");
+el("themeBtn").addEventListener("click",()=>setTheme(theme==="dark"?"light":"dark"));
+document.querySelectorAll(".slot").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".slot").forEach(x=>x.classList.remove("selected"));
+ btn.classList.add("selected");selectedSlot=Number(btn.dataset.slot);
+ el("result").innerHTML="<strong>Selected:</strong> Battery "+selectedSlot+" · Station slot S"+selectedSlot;
+ updateButton();
+}));
+function makeRequest(slot){
+ const d=new Date(),p=n=>String(n).padStart(2,"0");
+ const date=p(d.getDate())+p(d.getMonth()+1)+d.getFullYear();
+ const time=p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());
+ const battery="BATTERY0000000"+slot;
+ activeRequestId=CUSTOMER_PREFIX+String(Date.now()).slice(-10);
+ return ["CALON$11",date,time,activeRequestId,battery,"0","S"+slot,"1","1","1","0","#"].join(",");
+}
+function responseMatches(msg){
+ const fields=msg.replace(/[\r\n\0]+/g,"").split(",").map(x=>x.trim());
+ return fields[0]==="CALON$02" && fields.includes(activeRequestId) &&
+        fields.includes("S"+requestSlot) && fields.includes("BATTERY0000000"+requestSlot);
+}
+function connectMqtt(){
+ if(!window.mqtt){setConnection(false,"MQTT library unavailable");writeLog("MQTT.js failed to load");return}
+ if(client&&client.connected)return;
+ el("connectBtn").disabled=true;el("connectBtn").textContent="Connecting…";
+ setConnection(false,"Connecting…");
+ writeLog("Connecting to "+BROKER);
+ client=mqtt.connect(BROKER,{clientId:CLIENT_ID,clean:true,connectTimeout:12000,reconnectPeriod:3000,keepalive:45,protocolVersion:4});
+ client.on("connect",()=>{
+  setConnection(true,"Connected");el("connectBtn").textContent="MQTT connected";
+  client.subscribe(RESPONSE_TOPIC,{qos:0},err=>{
+   if(err)writeLog("Subscribe error: "+err.message);
+   else writeLog("Subscribed to "+RESPONSE_TOPIC);
   });
-  el("clearBtn").addEventListener("click",()=>el("log").textContent="Log cleared.");
-  setState(false,"Disconnected");
+  writeLog("MQTT connected.");
+ });
+ client.on("reconnect",()=>{setConnection(false,"Reconnecting…");el("connectBtn").textContent="Reconnecting…";writeLog("MQTT reconnecting…")});
+ client.on("offline",()=>{setConnection(false,"Offline");writeLog("MQTT offline")});
+ client.on("close",()=>{setConnection(false,"Disconnected");el("connectBtn").disabled=false;el("connectBtn").textContent="Reconnect MQTT";writeLog("MQTT connection closed.")});
+ client.on("error",err=>{setConnection(false,"Connection error");el("connectBtn").disabled=false;el("connectBtn").textContent="Retry MQTT";writeLog("MQTT error: "+err.message)});
+ client.on("message",(topic,payload)=>{
+  const msg=decodePayload(payload).replace(/\0/g,"").trim();
+  writeLog("RX ["+topic+"]: "+msg);
+  if(topic!==RESPONSE_TOPIC)return;
+  if(waiting&&responseMatches(msg)){
+   waiting=false;if(requestTimer)clearTimeout(requestTimer);
+   el("result").innerHTML="<strong>Station response matched:</strong><br>"+msg.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+   writeLog("Matching CALON$02 response received for S"+requestSlot+". Check the physical slot.");
+   updateButton();
+  }else if(/BUSY|ERROR|FAIL|DENIED|INVALID/i.test(msg)){
+   el("result").textContent="Station response: "+msg;
+   waiting=false;if(requestTimer)clearTimeout(requestTimer);updateButton();
+  }
+ });
+}
+el("connectBtn").addEventListener("click",connectMqtt);
+el("openBtn").addEventListener("click",()=>{
+ if(!client||!client.connected||!selectedSlot||waiting)return;
+ requestSlot=selectedSlot;const payload=makeRequest(requestSlot);
+ waiting=true;updateButton();
+ el("result").textContent="Open request sent for Battery "+requestSlot+". Waiting for matching station response…";
+ writeLog("TX ["+REQUEST_TOPIC+"]: "+payload);
+ client.publish(REQUEST_TOPIC,payload,{qos:0,retain:false},err=>{
+  if(err){waiting=false;el("result").textContent="Publish failed: "+err.message;writeLog("Publish failed: "+err.message);updateButton()}
+  else writeLog("MQTT publish completed; waiting for station response.")
+ });
+ if(requestTimer)clearTimeout(requestTimer);
+ requestTimer=setTimeout(()=>{
+  if(waiting){waiting=false;el("result").textContent="No matching response received. Verify firmware response topic and response fields.";writeLog("Response timeout.");updateButton()}
+ },20000);
+});
+el("clearBtn").addEventListener("click",()=>el("log").textContent="Log cleared.");
+setConnection(false,"Starting MQTT…");
+connectMqtt(); // Auto-connect when testing page opens.
+window.addEventListener("beforeunload",()=>{if(client)client.end(true)});
 })();
 </script>
 </body>
