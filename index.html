@@ -23,6 +23,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;ma
 .card h2{font-size:17px;margin:0 0 7px}.muted{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 17px}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .slot{position:relative;z-index:1;touch-action:manipulation;pointer-events:auto;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:14px;padding:14px 10px;text-align:left;cursor:pointer;min-height:92px;transition:.15s}
+.slots{position:relative;z-index:2;pointer-events:auto;isolation:isolate}
+.slot{display:block;width:100%;min-width:0;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;pointer-events:auto;position:relative;z-index:3;outline-offset:3px}
+.slot:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.slot.selected{animation:slotSelect .34s cubic-bezier(.2,.85,.25,1)}
+.slot.selected:after{content:"SELECTED";position:absolute;right:9px;top:8px;font-size:9px;font-weight:900;letter-spacing:.08em;color:var(--accent);opacity:.9}
+@keyframes slotSelect{0%{transform:scale(.97);box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 28%,transparent)}65%{transform:scale(1.025);box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 0%,transparent)}100%{transform:scale(1);box-shadow:0 0 0 0 transparent}}
 .slot strong{display:block;font-size:15px}.slot span{display:block;color:var(--muted);font-size:11px;margin-top:6px}.slot.selected{border:2px solid var(--accent);background:var(--accent2);padding:13px 9px}
 .field{display:grid;gap:8px;margin:18px 0}.field label{font-size:12px;font-weight:750;color:var(--muted)}
 select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink)}
@@ -39,6 +45,7 @@ select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;b
 .log{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;font:11px/1.55 ui-monospace,monospace;color:var(--muted);margin-top:14px}
 .note{font-size:11px;color:var(--muted);line-height:1.55;margin:14px 0 0}footer{text-align:center;color:var(--muted);font-size:10px;letter-spacing:.12em;margin-top:24px}
 @media(max-width:720px){.wrap{width:min(100% - 22px,560px);padding-top:13px}.layout{grid-template-columns:1fr}.hero{padding:22px}.card{padding:18px}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.brand b{font-size:18px}}
+@media(max-width:420px){.slot{min-height:82px;padding:13px 10px}.slot strong{font-size:14px}.slot span{font-size:11px}}
 @media(max-width:360px){.slots{gap:7px}.slot{padding:12px 8px}}
 
 /* CALON visual upgrade: subtle depth, responsive motion and reduced-motion support */
@@ -254,24 +261,50 @@ $('themeBtn').addEventListener('click',()=>setTheme(theme==='dark'?'light':'dark
 $('rentChoice').addEventListener('click',()=>{activeFlow='rent';$('entryPanel').style.display='none';$('returnPanel').style.display='none';$('rentalFlow').style.display='block';$('choosePanel').style.display='block';$('payPanel').style.display='none';$('unlockPanel').style.display='none';showStep(1);window.scrollTo({top:0,behavior:'smooth'})});
 $('returnChoice').addEventListener('click',()=>{activeFlow='return';$('entryPanel').style.display='none';$('rentalFlow').style.display='none';$('returnPanel').style.display='block';window.scrollTo({top:0,behavior:'smooth'})});
 $('returnHomeBtn').addEventListener('click',()=>{$('returnPanel').style.display='none';$('entryPanel').style.display='block';activeFlow='home';window.scrollTo({top:0,behavior:'smooth'})});
-const slotGrid=document.querySelector('.slots');
-slotGrid.addEventListener('click',event=>{
- const b=event.target.closest('button.slot[data-slot]');
- if(!b || !slotGrid.contains(b))return;
- event.preventDefault();
- const slot=Number(b.dataset.slot);
- if(!Number.isInteger(slot)||slot<1||slot>6)return;
+// Battery selection: bind directly to every real button and use a capture-phase
+// fallback so nested text taps, touch browsers and embedded webviews all work.
+const slotButtons=Array.from(document.querySelectorAll('#choosePanel .slots button.slot[data-slot]'));
+function selectBattery(slot, sourceButton){
+ slot=Number(slot);
+ if(!Number.isInteger(slot)||slot<1||slot>6)return false;
  selectedSlot=slot;
- slotGrid.querySelectorAll('button.slot').forEach(x=>{
-   const active=x===b;
-   x.classList.toggle('selected',active);
-   x.setAttribute('aria-pressed',active?'true':'false');
+ slotButtons.forEach(button=>{
+   const active=Number(button.dataset.slot)===slot;
+   button.classList.toggle('selected',active);
+   button.setAttribute('aria-pressed',active?'true':'false');
+   button.dataset.selected=active?'true':'false';
+   const label=button.querySelector('strong');
+   if(label)label.textContent=active?'✓ Battery '+slot:'Battery '+button.dataset.slot;
  });
- $('chooseStatus').textContent='Battery '+selectedSlot+' selected. Choose rental duration, then continue.';
+ $('chooseStatus').textContent='Battery '+slot+' selected. Choose rental duration, then continue.';
  $('continueBtn').disabled=false;
- $('continueBtn').textContent='Continue with Battery '+selectedSlot;
+ $('continueBtn').textContent='Continue with Battery '+slot;
+ $('continueBtn').setAttribute('aria-label','Continue with Battery '+slot);
  updateAmount();
+ if(sourceButton)sourceButton.focus({preventScroll:true});
+ log('Selected Battery '+slot+' / station slot S'+slot);
+ return true;
+}
+slotButtons.forEach(button=>{
+ button.type='button';
+ button.setAttribute('aria-pressed','false');
+ button.addEventListener('click',event=>{
+   event.preventDefault();
+   event.stopPropagation();
+   selectBattery(button.dataset.slot,button);
+ });
+ button.addEventListener('keydown',event=>{
+   if(event.key==='Enter'||event.key===' '){event.preventDefault();selectBattery(button.dataset.slot,button);}
+ });
 });
+// Capture fallback catches taps on nested <strong>/<span> labels even if another
+// script or wrapper interferes with bubbling. It is idempotent with direct click.
+document.addEventListener('click',event=>{
+ const path=typeof event.composedPath==='function'?event.composedPath():[event.target];
+ const button=path.find(node=>node instanceof Element && node.matches('#choosePanel .slots button.slot[data-slot]'));
+ if(button && Number(button.dataset.slot)!==selectedSlot)selectBattery(button.dataset.slot,button);
+},true);
+$('continueBtn').disabled=true;
 $('duration').addEventListener('change',updateAmount);updateAmount();
 $('continueBtn').addEventListener('click',()=>{
  if(!selectedSlot)return;
@@ -292,7 +325,7 @@ $('paidBtn').addEventListener('click',()=>{
 $('newRentalBtn').addEventListener('click',()=>{
  selectedSlot=0;paid=false;publishing=false;requestPending=false;
  if(requestTimer)clearTimeout(requestTimer);
- document.querySelectorAll('.slot').forEach(x=>{x.classList.remove('selected');x.setAttribute('aria-pressed','false')});
+ document.querySelectorAll('#choosePanel .slot').forEach(x=>{x.classList.remove('selected');x.setAttribute('aria-pressed','false');x.dataset.selected='false';const label=x.querySelector('strong');if(label)label.textContent='Battery '+x.dataset.slot;});
  $('continueBtn').disabled=true;$('continueBtn').textContent='Continue to payment';$('unlockBtn').disabled=true;
  $('rentalFlow').style.display='none';$('entryPanel').style.display='block';$('unlockPanel').style.display='none';
  $('choosePanel').style.display='block';$('payPanel').style.display='none';$('returnPanel').style.display='none';
